@@ -175,6 +175,7 @@ fun ProfileScreen(
                 )
             }
         }
+        item(key = "profile-account") { AccountSection() }
         item(key = "profile-reminders") { ReminderSettings() }
         item(key = "profile-data") {
             Column {
