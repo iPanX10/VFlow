@@ -1,5 +1,17 @@
 package com.aevon.vflow.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.Icon
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import com.aevon.vflow.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,12 +68,12 @@ import com.aevon.vflow.ui.theme.Violet
 import java.time.LocalDate
 import java.time.LocalTime
 
-private enum class Tab(val label: String, val symbol: String) {
-    HOME("Home", "⌂"),
-    CALENDAR("Calendar", "▦"),
-    TASKS("Tasks", "✓"),
-    NOTES("Notes", "✎"),
-    PROFILE("Profile", "◉"),
+private enum class Tab(val label: String, val icon: Int) {
+    HOME("Home", R.drawable.ic_tab_home),
+    CALENDAR("Calendar", R.drawable.ic_tab_calendar),
+    TASKS("Tasks", R.drawable.ic_tab_tasks),
+    NOTES("Notes", R.drawable.ic_tab_notes),
+    PROFILE("Profile", R.drawable.ic_tab_profile),
 }
 
 private sealed interface AppOverlay {
@@ -86,6 +98,7 @@ fun AppNav(viewModel: VFlowViewModel) {
     var overlay by remember { mutableStateOf<AppOverlay?>(null) }
     var showQuickAdd by remember { mutableStateOf(false) }
     val tabStates = rememberSaveableStateHolder()
+    val haptic = LocalHapticFeedback.current
 
     Scaffold(
         containerColor = Background,
@@ -96,7 +109,7 @@ fun AppNav(viewModel: VFlowViewModel) {
                         NavigationBarItem(
                             selected = tab == current,
                             onClick = { current = tab },
-                            icon = { Text(tab.symbol, fontSize = 21.sp, fontWeight = FontWeight.Bold) },
+                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                             label = { Text(tab.label, fontSize = 11.sp) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Violet,
@@ -125,10 +138,25 @@ fun AppNav(viewModel: VFlowViewModel) {
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            val active = overlay
-            if (active == null) {
-                tabStates.SaveableStateProvider(current.name) {
-                    when (current) {
+            AnimatedContent(
+                targetState = overlay ?: current,
+                transitionSpec = {
+                    val from = initialState
+                    val to = targetState
+                    if (from is Tab && to is Tab) {
+                        val direction = if (to.ordinal > from.ordinal) 1 else -1
+                        (slideInHorizontally(tween(260)) { direction * it / 8 } + fadeIn(tween(220)))
+                            .togetherWith(fadeOut(tween(90)))
+                    } else {
+                        (slideInVertically(tween(280)) { it / 10 } + fadeIn(tween(220)))
+                            .togetherWith(fadeOut(tween(90)))
+                    }
+                },
+                label = "screen",
+            ) { screen ->
+            if (screen is Tab) {
+                tabStates.SaveableStateProvider(screen.name) {
+                    when (screen) {
                         Tab.HOME -> HomeScreen(
                             tasks = tasks,
                             schedules = schedules,
@@ -140,6 +168,7 @@ fun AppNav(viewModel: VFlowViewModel) {
                             onOpenTask = { overlay = AppOverlay.Task(id = it.id) },
                             onToggleTask = { task ->
                                 val closed = task.status == TaskStatus.COMPLETED || task.status == TaskStatus.CANCELLED
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 viewModel.setTaskStatus(task.id, if (closed) TaskStatus.TODO else TaskStatus.COMPLETED)
                             },
                             onOpenCalendar = { current = Tab.CALENDAR },
@@ -189,7 +218,7 @@ fun AppNav(viewModel: VFlowViewModel) {
                     }
                 }
             } else {
-                when (active) {
+                when (val active = screen as AppOverlay) {
                     is AppOverlay.Task -> {
                         val task = active.id?.let { id -> tasks.firstOrNull { it.id == id } }
                         TaskForm(
@@ -238,6 +267,7 @@ fun AppNav(viewModel: VFlowViewModel) {
                         )
                     }
                 }
+            }
             }
         }
     }

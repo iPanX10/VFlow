@@ -56,7 +56,7 @@ fun VFlowCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(14.dp)
     val colors = CardDefaults.cardColors(containerColor = CardBackground.copy(alpha = 0.94f))
     if (onClick != null) {
         Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors) { content() }
@@ -98,11 +98,9 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(symbol, fontSize = 30.sp, color = MaterialTheme.colorScheme.secondary)
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
             body,
@@ -110,15 +108,7 @@ fun EmptyState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (actionLabel != null && onAction != null) {
-            Button(
-                onClick = onAction,
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.padding(top = 4.dp),
-            ) { Text(actionLabel) }
+            TextButton(onClick = onAction) { Text(actionLabel) }
         }
     }
 }

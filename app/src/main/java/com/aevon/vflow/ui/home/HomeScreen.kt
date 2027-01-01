@@ -1,5 +1,8 @@
 package com.aevon.vflow.ui.home
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +91,7 @@ fun HomeScreen(
     val upcoming = remember(tasks, now) { upcomingTasks(tasks, now) }
     val deadlines = remember(tasks, now) { pendingDeadlines(tasks, now) }
     val progress = remember(tasks, now, zone) { dailyProgress(tasks, now, zone) }
+    val animatedFraction by animateFloatAsState(progress.fraction, tween(600), label = "progress")
     val summary = remember(tasks, now) { sevenDaySummary(tasks, now) }
     val categoriesById = remember(categories) { categories.associateBy { it.id } }
 
@@ -111,29 +115,6 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .background(Indigo.copy(alpha = 0.25f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("V", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Violet)
-                }
-            }
-        }
-
-        item(key = "quick-actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "Aksi cepat",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuickAction("＋", "Jadwal", onAddSchedule, Modifier.weight(1f))
-                    QuickAction("✓", "Task", onAddTask, Modifier.weight(1f))
-                    QuickAction("✎", "Catatan", onAddNote, Modifier.weight(1f))
                 }
             }
         }
@@ -173,7 +154,7 @@ fun HomeScreen(
         item(key = "pending-deadlines") {
             Column {
                 SectionTitle(
-                    "Pending deadlines",
+                    "Deadline mendesak",
                     actionLabel = if (deadlines.isNotEmpty()) "Semua" else null,
                     onAction = onOpenTasks,
                 )
@@ -211,7 +192,7 @@ fun HomeScreen(
         item(key = "upcoming-tasks") {
             Column {
                 SectionTitle(
-                    "Upcoming tasks",
+                    "Task mendatang",
                     actionLabel = if (upcoming.isNotEmpty()) "Semua" else null,
                     onAction = onOpenTasks,
                 )
@@ -247,7 +228,7 @@ fun HomeScreen(
 
         item(key = "daily-progress") {
             Column {
-                SectionTitle("Daily progress")
+                SectionTitle("Progres hari ini")
                 VFlowCard {
                     if (progress.total == 0) {
                         EmptyState(
@@ -278,7 +259,7 @@ fun HomeScreen(
                                 )
                             }
                             LinearProgressIndicator(
-                                progress = { progress.fraction },
+                                progress = { animatedFraction },
                                 modifier = Modifier.fillMaxWidth().height(8.dp),
                                 color = if (progress.fraction >= 0.5f) Success else Indigo,
                                 trackColor = Indigo.copy(alpha = 0.14f),
