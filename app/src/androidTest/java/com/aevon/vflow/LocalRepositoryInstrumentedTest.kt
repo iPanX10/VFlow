@@ -108,7 +108,7 @@ class LocalRepositoryInstrumentedTest {
         schedules.save(null, second, zone = zone)
         assertEquals(2, schedules.observe().first().size)
 
-        val backToBack = draft(start = LocalTime.of(10, 0), end = LocalTime.of(12, 0), categoryId = personal)
+        val backToBack = draft(start = LocalTime.of(11, 0), end = LocalTime.of(12, 0), categoryId = personal)
         assertTrue(schedules.findConflicts(null, backToBack, null, zone).isEmpty())
         schedules.save(null, backToBack, zone = zone)
         assertEquals(3, schedules.observe().first().size)
