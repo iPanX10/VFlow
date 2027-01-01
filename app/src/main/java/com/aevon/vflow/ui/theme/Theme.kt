@@ -8,13 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 private val Colors = darkColorScheme(
-    primary = Indigo,
+    primary = ButtonFill,
     onPrimary = TextPrimary,
-    primaryContainer = ButtonFill,
+    primaryContainer = ButtonFill.copy(alpha = 0.22f),
     onPrimaryContainer = TextPrimary,
-    secondary = Violet,
+    secondary = Indigo,
+    onSecondary = TextPrimary,
     secondaryContainer = CardBackground,
     onSecondaryContainer = TextPrimary,
+    tertiary = Success,
+    onTertiary = Background,
     background = Background,
     onBackground = TextPrimary,
     surface = Background,
@@ -25,6 +28,11 @@ private val Colors = darkColorScheme(
     surfaceContainerHigh = CardBackground,
     surfaceContainerHighest = CardBackground,
     error = ErrorRed,
+    onError = TextPrimary,
+    errorContainer = ErrorRed.copy(alpha = 0.18f),
+    onErrorContainer = ErrorRed,
+    outline = TextSecondary.copy(alpha = 0.55f),
+    outlineVariant = TextSecondary.copy(alpha = 0.22f),
 )
 
 @Composable

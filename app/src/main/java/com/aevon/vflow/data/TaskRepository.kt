@@ -10,7 +10,7 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 
-class TaskRepository(private val dao: TaskDao) {
+class TaskRepository(private val dao: VFlowDao) {
     fun observe() = dao.observe()
 
     fun observeCategories() = dao.observeCategories()
@@ -21,7 +21,7 @@ class TaskRepository(private val dao: TaskDao) {
     suspend fun save(id: String?, draft: TaskDraft) {
         require(validate(draft).isEmpty())
         val now = Instant.now()
-        val old = id?.let { dao.find(it) }
+        val old = id?.let { dao.findTask(it) }
         val dueAt = dueInstant(draft.dueDate, draft.dueTime, ZoneId.systemDefault())
         val closed = old?.status == TaskStatus.COMPLETED || old?.status == TaskStatus.CANCELLED
         val priority = draft.manualPriority
@@ -47,15 +47,15 @@ class TaskRepository(private val dao: TaskDao) {
             createdAt = now,
             updatedAt = now,
         )
-        dao.upsert(task)
+        dao.upsertTask(task)
     }
 
     suspend fun setStatus(id: String, status: TaskStatus) {
-        val old = dao.find(id) ?: return
+        val old = dao.findTask(id) ?: return
         if (!canMove(old.status, status)) return
         val now = Instant.now()
         val recalculate = status == TaskStatus.TODO && old.priorityMode == PriorityMode.AUTO
-        dao.upsert(
+        dao.upsertTask(
             old.copy(
                 status = status,
                 priority = if (recalculate) {
@@ -77,7 +77,7 @@ class TaskRepository(private val dao: TaskDao) {
             .forEach { task ->
                 val priority = autoPriority(task.dueAt, weightOf(task.categoryId), now)
                 if (priority != task.priority) {
-                    dao.upsert(task.copy(priority = priority, updatedAt = now))
+                    dao.upsertTask(task.copy(priority = priority, updatedAt = now))
                 }
             }
     }
@@ -87,8 +87,8 @@ class TaskRepository(private val dao: TaskDao) {
     suspend fun restore(id: String) = setDeleted(id, null)
 
     private suspend fun setDeleted(id: String, deletedAt: Instant?) {
-        val old = dao.find(id) ?: return
-        dao.upsert(old.copy(deletedAt = deletedAt, updatedAt = Instant.now()))
+        val old = dao.findTask(id) ?: return
+        dao.upsertTask(old.copy(deletedAt = deletedAt, updatedAt = Instant.now()))
     }
 
     private suspend fun weightOf(categoryId: String) =
