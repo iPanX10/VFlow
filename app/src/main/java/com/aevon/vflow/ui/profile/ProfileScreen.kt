@@ -97,7 +97,7 @@ fun ProfileScreen(
                         Text("V", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Violet)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Pengguna VFlow", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        ProfileName()
                         Text(
                             "Mode lokal · data tersimpan di perangkat ini",
                             style = MaterialTheme.typography.bodySmall,
