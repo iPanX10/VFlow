@@ -1,9 +1,9 @@
 # VFlow — Organize Your Life, One Flow at a Time.
 
 <p align="center">
-  <strong>A smarter way to organize your everyday life.</strong>
+  <strong>A personal productivity workspace for your everyday flow.</strong>
   <br />
-  One space for your schedules, tasks, deadlines, notes, and productivity.
+  Organize schedules, tasks, notes, and priorities in one focused Android experience.
 </p>
 
 <p align="center">
@@ -15,128 +15,77 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Architecture-MVVM-8B5CF6?style=flat-square" alt="MVVM" />
-  <img src="https://img.shields.io/badge/Database-Room%20%7C%20MySQL-4479A1?style=flat-square" alt="Database" />
-  <img src="https://img.shields.io/badge/Development-In%20Progress-F59E0B?style=flat-square" alt="Development Status" />
+  <img src="https://img.shields.io/badge/Local%20Database-Room-4479A1?style=flat-square" alt="Room" />
+  <img src="https://img.shields.io/badge/Server%20Database-MySQL-4479A1?style=flat-square" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Status-Active%20Development-F59E0B?style=flat-square" alt="Active Development" />
 </p>
 
 ---
 
 ## ✦ Overview
 
-**VFlow** is an Android-based personal productivity and life management application designed to help users organize their academic, professional, organizational, and personal activities in one integrated platform.
+**VFlow** is an Android personal productivity application built to bring everyday responsibilities into one organized workspace. It is designed for managing academic, professional, organizational, and personal activities without having to scatter schedules, tasks, and notes across multiple applications.
 
-In everyday life, schedules, assignments, work shifts, organizational activities, and personal responsibilities are often scattered across different applications. This makes it difficult to maintain an overview, manage priorities, and avoid overlapping commitments.
-
-VFlow addresses this problem by bringing essential productivity tools into a single, structured, and intuitive experience.
-
-Built with an **offline-first approach**, VFlow allows users to manage their important information locally, even without an active internet connection. Data synchronization with the backend is designed to keep information consistent when connectivity becomes available.
-
-### Our Vision
-
-To create a practical and reliable productivity ecosystem that helps people manage their time, stay organized, and make meaningful progress every day.
+The application combines a native Android interface with local data persistence and a Go backend. Core productivity data is managed on-device through **Room**, while the backend provides account authentication and note synchronization.
 
 > **Organize Your Life, One Flow at a Time.**
 
----
-
 ## ✦ Core Features
 
-VFlow is designed around five main productivity areas.
-
 ### 01. Dashboard
-
-A centralized overview of daily activities and productivity.
-
-- Personalized greeting based on the current time.
-- Today's schedule with chronological ordering.
-- Upcoming tasks and deadlines.
-- Overdue task notifications.
-- Daily progress overview.
-- Productivity summary.
-- Quick access to create new items.
+- Daily overview of schedules and tasks.
+- Upcoming activities and deadline visibility.
+- Quick access to create schedules, tasks, and notes.
+- Task progress and status overview.
 
 ### 02. Schedule Management
-
-Manage academic, professional, organizational, and personal schedules.
-
 - Create, edit, and delete schedules.
-- Daily, weekly, and monthly views.
-- Custom categories and colors.
-- Recurring schedules.
-- Schedule conflict detection.
-- Location and additional descriptions.
-- Flexible schedule management.
+- Manage schedule date, start time, end time, category, and details.
+- Support recurring schedule configuration.
+- Detect schedule conflicts before saving.
+- View and manage scheduled activities from the calendar.
 
-### 03. Task & Deadline Management
-
-Keep assignments, responsibilities, and important deadlines under control.
-
-- Create, update, and delete tasks.
-- Task status management:
-  - To Do
-  - In Progress
-  - Completed
-  - Cancelled
-- Automatic task prioritization.
-- Manual priority selection.
-- Deadline tracking.
-- Category and status filtering.
-- Sorting by priority and deadline.
-- Overdue task detection.
+### 03. Task Management
+- Create, edit, and delete tasks.
+- Track task status: To Do, In Progress, Completed, and Cancelled.
+- Set deadlines and task categories.
+- Automatic task priority calculation.
+- Filter and organize tasks based on their status and priority.
 
 ### 04. Calendar
-
-A visual representation of schedules and deadlines.
-
-- Monthly calendar.
-- Weekly calendar.
-- Daily timeline.
-- Schedule indicators.
-- Task deadline markers.
-- Schedule details.
-- Quick schedule creation.
+- Calendar-based overview of schedules and task deadlines.
+- Navigate dates and inspect daily activities.
+- Open existing schedule or task details.
+- Create a schedule from a selected date.
 
 ### 05. Notes
-
-A dedicated space to store ideas and important information.
-
-- Create and edit notes.
-- Delete notes.
+- Create, edit, and delete notes.
+- Organize notes with categories.
 - Pin important notes.
-- Organize notes by category.
-- Search by title and content.
-- Automatic saving.
-- Offline note management.
+- Search and manage saved notes.
+- Store notes locally and synchronize them with the backend when connected.
 
----
+### 06. Profile & Categories
+- View productivity information.
+- Manage personal categories.
+- Configure category names, colors, and importance weights.
+- Access account-related settings.
 
-## ✦ Additional Capabilities
+### 07. Reminders
+- Reminder planning and notification components.
+- Configure reminder preferences for supported activities.
 
-| Feature | Description |
-|---|---|
-| Authentication | Account registration and login |
-| Biometric Login | Secure fingerprint authentication |
-| Smart Reminder | Configurable schedule and task reminders |
-| Offline-First | Access and manage local data without internet |
-| Data Synchronization | Push and pull synchronization with the backend |
-| Profile Management | Manage personal information |
-| Settings | Configure preferences and security |
-| Productivity Analytics | Productivity summaries and performance metrics |
-| Activity Log | Record completed daily activities |
-
-*Some capabilities are planned for later development and are not necessarily available in the current build.*
+*The repository is actively developed. Feature availability and integration may evolve between commits; this README describes the current codebase and its implemented foundations rather than claiming every planned capability is complete.*
 
 ---
 
 ## ✦ Automatic Task Prioritization
 
-One of VFlow's productivity mechanisms is its rule-based automatic task prioritization system.
+VFlow includes a rule-based priority mechanism that combines deadline urgency with category importance.
 
-Instead of relying on AI, VFlow calculates task priority using a combination of deadline points and category weights.
+**Scoring concept**
 
-**Priority Formula**
-
-`Total Score = Deadline Points + (Category Importance × 6)`
+`Total Score = Deadline Points + (Category Weight × 6)`
 
 ### Deadline Points
 
@@ -158,8 +107,6 @@ Instead of relying on AI, VFlow calculates task priority using a combination of 
 | Personal | 1 |
 | Custom Category | 3 |
 
-Category importance uses a 1–5 scale, where 5 means very important.
-
 ### Priority Classification
 
 | Total Score | Priority |
@@ -169,446 +116,384 @@ Category importance uses a 1–5 scale, where 5 means very important.
 | 30–49 | Medium |
 | Below 30 | Low |
 
-**Example:**
-
-An Academic task with a deadline in two days:
-
-`50 + (4 × 6) = 74 → Urgent`
-
-Users can also manually select priorities and switch back to automatic prioritization whenever needed.
+The priority rules are implemented in the Android domain layer and covered by unit tests. The exact scoring rules can be adjusted as the product evolves.
 
 ---
 
-## ✦ Design Philosophy
+## ✦ Design Direction
 
-VFlow adopts a **Modern Dark Indigo — Minimalist Glassmorphism** visual direction.
+VFlow uses a **Modern Dark Indigo** visual direction with restrained glass-inspired surfaces and accent colors.
 
-The interface is designed to feel clean, modern, comfortable, and consistent without unnecessary visual complexity.
+The interface prioritizes readability, clear hierarchy, consistent spacing, and responsive interaction. Navigation uses animated selection states and content transitions to keep movement between primary sections smooth.
 
-### Visual Identity
+### Visual Palette
 
-| Design Token | Color |
+| Token | Color |
 |---|---|
-| Primary Background | `#0D0B18` |
+| Background | `#0D0B18` |
 | Secondary Background | `#171426` |
 | Card Background | `#211D35` |
-| Primary Indigo | `#7775F5` |
-| Secondary Violet | `#A49AFF` |
+| Indigo | `#7775F5` |
+| Violet | `#A49AFF` |
 | Primary Text | `#FFFFFF` |
 | Secondary Text | `#A5A1B8` |
 | Success | `#55C99A` |
 | Warning | `#F2B866` |
 | Error | `#EF6A79` |
 
-### Logo Concept
-
-The VFlow identity is represented by a flowing ribbon-shaped letter **V**, symbolizing continuous movement, organization, and productivity.
-
-Its visual identity combines:
-
-- Indigo, violet, and cyan gradients.
-- Three connected nodes representing activity flows.
-- Rounded dark surfaces.
-- Minimalist and futuristic visual language.
-
 ---
 
 ## ✦ Technology Stack
 
-VFlow uses modern Android development technologies combined with a dedicated backend architecture.
-
-### Android Application
+### Android
 
 | Technology | Purpose |
 |---|---|
-| Kotlin | Primary programming language |
-| Jetpack Compose | Declarative UI development |
-| Material 3 | UI components and design system |
-| MVVM | Application architecture |
-| Navigation Compose | Screen navigation |
-| Hilt | Dependency injection |
-| Room | Local database |
-| DataStore | Application preferences |
-| Retrofit | REST API communication |
-| Coroutines | Asynchronous operations |
-| Kotlin Flow | Reactive data streams |
-| Coil | Image loading |
-| AndroidX Biometric | Biometric authentication |
-| Android Keystore | Secure credential storage |
-| WorkManager | Background synchronization |
-| AlarmManager | Scheduled reminders |
+| Kotlin | Main application language |
+| Jetpack Compose | Declarative UI |
+| Material 3 | UI components |
+| Compose Animation | Navigation and interface transitions |
+| MVVM | Presentation architecture |
+| Room | Local persistence |
+| Kotlin Coroutines & Flow | Asynchronous and reactive data handling |
+| KSP | Room compiler integration |
+| AndroidX Test | Instrumented testing |
+| JUnit | Unit testing |
 
 ### Backend
 
 | Technology | Purpose |
 |---|---|
-| Go | Backend programming language |
-| Fiber | HTTP web framework |
-| GORM | Object-relational mapping |
+| Go | Backend language |
+| Fiber v2 | HTTP framework |
+| GORM | ORM and database operations |
 | MySQL | Relational database |
-| JWT | Authentication and authorization |
+| JWT v5 | Access-token authentication |
 | Argon2id | Password hashing |
-| REST API | Client-server communication |
-| Swagger / OpenAPI | API documentation |
+| Google UUID | Unique identifiers |
 
 ---
 
-## ✦ System Architecture
+## ✦ Project Structure
 
-VFlow follows a layered architecture to maintain separation of concerns, scalability, and maintainability.
+The repository is organized into an Android application and a standalone Go backend.
 
-### Android Architecture
+```text
+VFlow/
+├── app/
+│   ├── src/
+│   │   ├── androidTest/
+│   │   │   └── ...                 # Instrumented tests
+│   │   ├── main/
+│   │   │   ├── java/com/aevon/vflow/
+│   │   │   │   ├── data/           # Database and repositories
+│   │   │   │   ├── domain/         # Productivity and validation rules
+│   │   │   │   ├── reminder/       # Reminder planning and settings
+│   │   │   │   ├── ui/
+│   │   │   │   │   ├── calendar/
+│   │   │   │   │   ├── components/
+│   │   │   │   │   ├── home/
+│   │   │   │   │   ├── notes/
+│   │   │   │   │   ├── profile/
+│   │   │   │   │   ├── schedule/
+│   │   │   │   │   └── tasks/
+│   │   │   │   ├── MainActivity.kt
+│   │   │   │   └── VFlowApplication.kt
+│   │   │   └── res/
+│   │   └── test/
+│   │       └── ...                 # Unit tests
+│   └── build.gradle.kts
+├── backend/
+│   ├── auth.go                     # Registration and login
+│   ├── main.go                     # Server and database initialization
+│   ├── sync.go                     # Note synchronization
+│   ├── go.mod
+│   └── go.sum
+├── gradle/
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+└── README.md
+```
+
+---
+
+## ✦ Architecture
+
+### Android Application
+
+The Android codebase separates UI, state coordination, domain rules, and data access.
 
 ```text
 ┌──────────────────────────────┐
-│        Presentation          │
-│     Jetpack Compose UI       │
+│       Jetpack Compose        │
+│        UI / Screens          │
 └──────────────┬───────────────┘
                │
 ┌──────────────▼───────────────┐
 │          ViewModel           │
-│      State & UI Logic        │
+│       UI State & Actions     │
 └──────────────┬───────────────┘
                │
 ┌──────────────▼───────────────┐
-│           Use Case           │
-│      Business Logic          │
+│        Domain Rules          │
+│  Priority / Schedule / Task  │
 └──────────────┬───────────────┘
                │
 ┌──────────────▼───────────────┐
-│          Repository          │
+│       Data Repositories      │
 └──────────────┬───────────────┘
                │
        ┌───────┴────────┐
        │                │
 ┌──────▼──────┐  ┌──────▼──────┐
-│    Room     │  │   Retrofit  │
-│ Local Data  │  │  REST API   │
-└─────────────┘  └──────┬──────┘
-                       │
-                 Backend Server
+│    Room     │  │ Backend API │
+│ Local Data  │  │ Auth / Sync │
+└─────────────┘  └─────────────┘
 ```
 
-The UI reads application data from Room, while Retrofit handles communication with the backend.
-
-### Backend Architecture
+### Backend
 
 ```text
-             Client Request
-                   │
-                   ▼
-              API Routes
-                   │
-                   ▼
-               Middleware
-                   │
-                   ▼
-                Handler
-                   │
-                   ▼
-                Service
-                   │
-                   ▼
-              Repository
-                   │
-                   ▼
-                 MySQL
+          Android Client
+                │
+                ▼
+          Fiber Routes
+                │
+       ┌────────┴────────┐
+       │                 │
+   Auth Handler      Sync Handler
+       │                 │
+       └────────┬────────┘
+                │
+                ▼
+              GORM
+                │
+                ▼
+              MySQL
 ```
-
-Each layer has a dedicated responsibility to make the backend easier to maintain, test, and extend.
 
 ---
 
-## ✦ Offline-First Synchronization
+## ✦ Backend API
 
-VFlow is designed to prioritize local data availability.
+The backend currently exposes the following API routes.
 
-Users can continue managing schedules, tasks, and notes without depending on a constant internet connection.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Check server and database health |
+| POST | `/api/v1/auth/register` | Register an account |
+| POST | `/api/v1/auth/login` | Authenticate an account |
+| POST | `/api/v1/sync/notes` | Synchronize account notes |
 
-### Synchronization Workflow
-
-1. Each record receives a UUID generated on the device.
-2. Changes are immediately stored in the local Room database.
-3. Modified records are marked as pending synchronization.
-4. WorkManager processes pending changes when internet connectivity becomes available.
-5. The application pushes local changes to the server.
-6. The application pulls updated server data using the latest synchronization cursor.
-7. Version tracking helps identify conflicting updates.
-8. Failed synchronization attempts are retried using exponential backoff.
-
-### Key Principles
-
-- Local data remains accessible offline.
-- Synchronization should not create duplicate records.
-- Soft deletion is used to propagate deleted records.
-- Server-side versioning supports conflict detection.
-- Data ownership is isolated between accounts.
-
----
-
-## ✦ API Overview
-
-VFlow uses a RESTful API with the following base path:
-
-```text
-/api/v1
-```
-
-### API Modules
-
-| Module | Main Endpoints |
-|---|---|
-| Authentication | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` |
-| Profile | `/profile` |
-| Categories | `/categories` |
-| Schedules | `/schedules` |
-| Tasks | `/tasks` |
-| Notes | `/notes` |
-| Activities | `/activities` |
-| Reminders | `/reminders` |
-| Notifications | `/notifications` |
-| Synchronization | `/sync/push`, `/sync/pull` |
-| Analytics | `/analytics/overview`, `/analytics/weekly`, `/analytics/monthly` |
-
-### Example Request
+### Health Check
 
 ```http
-POST /api/v1/schedules
-Authorization: Bearer <access_token>
-Content-Type: application/json
+GET /api/v1/health
 ```
+
+Successful response:
 
 ```json
 {
-  "id": "6f1c2a9e-3b7d-4c11-9a55-2f8e1d0b7c44",
-  "title": "Jaga Lab Manajemen Lanjut",
-  "category_id": "b2a7d9c0-11e4-4f3a-8c21-7d5e9a0f1b22",
-  "start_at": "2027-01-11T01:00:00Z",
-  "end_at": "2027-01-11T03:00:00Z",
-  "location": "Lab Manajemen Lanjut"
+  "status": "ok"
 }
 ```
 
-All authenticated endpoints require a valid Bearer access token, except the authentication endpoints that are explicitly public.
+### Authentication
+
+Registration and login return an access token when successful. Protected synchronization requests use the token in the Authorization header:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+Passwords are hashed with Argon2id. JWT access tokens are signed using HS256.
+
+### Note Synchronization
+
+The note synchronization endpoint accepts a collection of notes and returns the account's note records. The current conflict rule keeps the incoming record when its update timestamp is newer than the stored record.
 
 ---
 
 ## ✦ Getting Started
 
-### Prerequisites
-
-Before starting development, prepare the following tools:
+### Requirements
 
 - Android Studio
-- Kotlin
-- Android SDK
-- JDK compatible with the selected Android Gradle Plugin
-- Go
+- Android SDK (project compile and target SDK are configured in `app/build.gradle.kts`)
+- JDK compatible with the project's Android Gradle Plugin
+- Go toolchain compatible with `backend/go.mod`
 - MySQL
+- Laragon (recommended for the local MySQL workflow)
 - Git
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-```
-
-Navigate to the project directory:
-
-```bash
+git clone https://github.com/iPanX10/VFlow.git
 cd VFlow
 ```
 
-### 2. Open the Android Project
+### 2. Run the Android Application
 
-1. Open Android Studio.
-2. Select **Open**.
-3. Navigate to the VFlow project directory.
-4. Wait for Gradle synchronization.
-5. Select an Android emulator or connect a physical Android device.
-6. Run the application.
+1. Open the project folder in Android Studio.
+2. Allow Gradle to sync and download dependencies.
+3. Start an Android emulator or connect an Android device.
+4. Select the app run configuration.
+5. Build and run the application.
 
-### 3. Backend Setup
+### 3. Start the Local Database
 
-Navigate to the backend directory:
+1. Open Laragon.
+2. Click **Start All**.
+3. Make sure the MySQL service is running.
+4. Create the `vflow` database if it does not already exist.
 
-```bash
+The backend's default local DSN is:
+
+```text
+root:@tcp(127.0.0.1:3306)/vflow?charset=utf8mb4&parseTime=True&loc=UTC
+```
+
+You can override it with the `DB_DSN` environment variable.
+
+### 4. Run the Backend
+
+Open a terminal at the repository root, then:
+
+```powershell
 cd backend
-```
-
-Download Go dependencies:
-
-```bash
 go mod download
-```
-
-Configure the environment variables according to the backend configuration.
-
-Example:
-
-```env
-APP_ENV=development
-APP_PORT=8080
-
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=vflow
-
-JWT_SECRET=your_secret_key
-```
-
-Run the backend:
-
-```bash
 go run .
 ```
 
-*The commands above describe the intended development workflow. Adjust directory names and startup commands to match the actual repository structure.*
+The backend listens on:
+
+```text
+http://127.0.0.1:8080
+```
+
+The server automatically migrates the current `User` and `Note` models on startup. Set `JWT_SECRET` to a secure value for a controlled development environment. When it is not supplied, the backend creates a local `.jwt_secret` file.
+
+### 5. Connect the Android Emulator to the Backend
+
+After the backend is running, open another terminal and execute:
+
+```powershell
+adb reverse tcp:8080 tcp:8080
+```
+
+Run this command again whenever the emulator restarts. It forwards the emulator's localhost port to the backend running on the development machine.
 
 ---
 
-## ✦ Development Roadmap
+## ✦ Testing
 
-VFlow is developed incrementally, prioritizing a stable foundation before expanding its functionality.
+The repository contains Android unit tests and instrumented tests.
 
-| Phase | Development Focus | Status |
-|---|---|---|
-| 01 | Project Foundation & MVVM | Planned |
-| 02 | UI & Design System | Planned |
-| 03 | Local Database & CRUD | Planned |
-| 04 | Calendar & Core Productivity | Planned |
-| 05 | Go Backend & REST API | Planned |
-| 06 | Authentication & Biometrics | Planned |
-| 07 | Offline Synchronization | Planned |
-| 08 | Analytics & Activity Log | Planned |
-| 09 | Testing & Release | Planned |
+Current unit-test coverage includes:
 
-### MVP Scope
+- Dashboard rules.
+- Schedule rules and validation.
+- Task rules.
+- Automatic priority calculation.
+- Note rules.
+- Default category behavior.
 
-The initial MVP focuses on:
+Run Android unit tests from the repository root:
 
-- User registration and login.
-- Biometric authentication.
-- Dashboard.
-- Schedule management and recurring schedules.
-- Calendar.
-- Task management with automatic prioritization.
-- Notes.
-- Reminders.
-- Local database.
-- Basic API integration and synchronization.
-- Profile and settings.
+```powershell
+.\gradlew.bat test
+```
 
-Advanced analytics, activity logs, attachments, password recovery, and more complex conflict resolution are scheduled for later development.
+Run instrumented tests on a connected device or emulator:
+
+```powershell
+.\gradlew.bat connectedAndroidTest
+```
 
 ---
 
-## ✦ Quality & Security
+## ✦ Development Notes
 
-VFlow considers performance, reliability, and data protection essential parts of the development process.
+- The Android application uses Room for local persistence.
+- The backend currently provides account authentication and note synchronization endpoints.
+- The current backend models are `User` and `Note`; other API modules described in the product vision are not represented as implemented backend routes yet.
+- Local backend configuration should be kept out of version control.
+- Do not commit database credentials, JWT secrets, or the generated `.jwt_secret` file.
 
-### Security Principles
+---
 
-- HTTPS communication.
-- Secure token storage.
-- Argon2id password hashing.
-- JWT-based authentication.
-- Android Keystore integration.
-- Biometric authentication.
-- User-level data isolation.
-- No passwords or authentication tokens in application logs.
+## ✦ Roadmap
 
-### Performance Targets
-
-| Metric | Target |
+| Area | Direction |
 |---|---|
-| Cold Start | Below 2 seconds |
-| Local Operations | Below 300 ms |
-| API Response | p95 below 500 ms |
-| Crash-Free Sessions | At least 99% |
-
-These are project targets, not measured performance claims.
-
----
-
-## ✦ Future Development
-
-Beyond the initial MVP, VFlow has opportunities to evolve into a more comprehensive productivity platform.
-
-Potential future enhancements include:
-
-- Google Calendar integration.
-- AI-powered personal assistant.
-- Smart schedule recommendations.
-- Advanced productivity analytics.
-- Cloud backup.
-- Android home screen widgets.
-- Data export.
-- Habit tracking.
-- Pomodoro timer.
-
-These features are part of the long-term vision and are not included in the initial MVP commitment.
+| Android Foundation | Continue refining UI, state handling, and local data |
+| Productivity | Improve schedule, task, calendar, and note workflows |
+| Backend | Expand API coverage beyond authentication and note sync |
+| Synchronization | Improve reliability and conflict handling |
+| Security | Strengthen session and credential management |
+| Quality | Expand automated tests and integration coverage |
+| Release | Prepare stable builds and release documentation |
 
 ---
 
 ## ✦ Contributing
 
-Contributions, suggestions, and feedback are welcome.
+Suggestions, bug reports, and contributions are welcome.
 
-If you want to contribute:
-
-1. Fork this repository.
-2. Create a feature branch.
+1. Fork the repository.
+2. Create a feature branch:
 
 ```bash
 git checkout -b feature/your-feature
 ```
 
-3. Commit your changes.
+3. Commit your changes:
 
 ```bash
 git add .
-git commit -m "feat: add your feature"
+git commit -m "feat: describe your changes"
 ```
 
-4. Push your branch.
+4. Push the branch:
 
 ```bash
 git push origin feature/your-feature
 ```
 
-5. Open a Pull Request with a clear explanation of your changes.
-
-Please keep contributions consistent with the existing architecture, coding conventions, and project requirements.
+5. Open a Pull Request with a clear summary and relevant testing details.
 
 ---
 
 ## ✦ Project Information
 
-| Information | Details |
+| Item | Details |
 |---|---|
-| Project Name | VFlow |
+| Project | VFlow |
 | Platform | Android |
-| Product Category | Productivity & Life Management |
-| Primary Language | Kotlin |
-| UI Framework | Jetpack Compose |
-| Architecture | MVVM |
+| Category | Personal Productivity |
+| Android Language | Kotlin |
+| UI Toolkit | Jetpack Compose |
+| Architecture Direction | MVVM |
+| Local Database | Room |
 | Backend | Go + Fiber |
-| Database | Room + MySQL |
-| Documentation | Product Requirements Document v1.2 |
-| Development Status | In Progress |
+| Server Database | MySQL |
+| Repository | [iPanX10/VFlow](https://github.com/iPanX10/VFlow) |
+| Status | Active Development |
 
 ---
 
 ## ✦ Author
 
-**VFlow** is developed as an Android productivity application project.
-
 <p align="center">
-  <strong>Built with curiosity, consistency, and a passion for technology.</strong>
+  <strong>Developed by <a href="https://github.com/iPanX10">iPanX10</a></strong>
   <br /><br />
+  <sub>Built with curiosity, consistency, and a passion for technology.</sub>
+  <br />
   <sub>Organize Your Life, One Flow at a Time.</sub>
 </p>
 
