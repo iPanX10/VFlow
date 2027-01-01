@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,12 +46,15 @@ import com.aevon.vflow.data.NoteEntity
 import com.aevon.vflow.data.ScheduleEntity
 import com.aevon.vflow.data.TaskEntity
 import com.aevon.vflow.ui.components.ColorDot
+import com.aevon.vflow.ui.components.AtomLoader
 import com.aevon.vflow.ui.components.SectionTitle
 import com.aevon.vflow.ui.components.SelectableColor
 import com.aevon.vflow.ui.components.StatusBadge
 import com.aevon.vflow.ui.components.VFlowCard
 import com.aevon.vflow.ui.theme.AccentPalette
+import com.aevon.vflow.ui.theme.Amber
 import com.aevon.vflow.ui.theme.ButtonFill
+import com.aevon.vflow.ui.theme.Cyan
 import com.aevon.vflow.ui.theme.ErrorRed
 import com.aevon.vflow.ui.theme.Indigo
 import com.aevon.vflow.ui.theme.Success
@@ -74,15 +78,8 @@ fun ProfileScreen(
 
     LazyColumn(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "profile-title") {
-            Text(
-                "Profil",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-        }
         item(key = "profile-identity") {
             VFlowCard {
                 Row(
@@ -91,10 +88,10 @@ fun ProfileScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Box(
-                        Modifier.size(58.dp).clip(CircleShape).background(ButtonFill.copy(alpha = 0.35f)),
+                        Modifier.size(58.dp).clip(CircleShape).background(Cyan.copy(alpha = 0.20f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("V", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Violet)
+                        Text("V", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Cyan)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         ProfileName()
@@ -103,7 +100,7 @@ fun ProfileScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary,
                         )
-                        StatusBadge("Offline-first", Success, symbol = "●")
+                        StatusBadge("Lokal", Success, symbol = "●")
                     }
                 }
             }
@@ -114,9 +111,9 @@ fun ProfileScreen(
                     Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    ProfileMetric(tasks.size.toString(), "Task")
-                    ProfileMetric(schedules.size.toString(), "Jadwal")
-                    ProfileMetric(notes.size.toString(), "Catatan")
+                    ProfileMetric(tasks.size.toString(), "Tugas", Violet)
+                    ProfileMetric(schedules.size.toString(), "Jadwal", Cyan)
+                    ProfileMetric(notes.size.toString(), "Catatan", Amber)
                 }
             }
         }
@@ -150,7 +147,7 @@ fun ProfileScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(category.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                         Text(
-                                            "Bobot ${category.priorityWeight} · ${if (category.isDefault) "Bawaan" else "Kustom"}",
+                                            "Kepentingan ${category.priorityWeight}/5 · ${if (category.isDefault) "Bawaan" else "Kustom"}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = TextSecondary,
                                         )
@@ -167,12 +164,6 @@ fun ProfileScreen(
                         }
                     }
                 }
-                Text(
-                    "Bobot kategori 0–30 dipakai untuk menghitung ulang prioritas task mode Otomatis. Task dengan prioritas manual tidak ditimpa.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-                )
             }
         }
         item(key = "profile-account") { AccountSection() }
@@ -182,9 +173,9 @@ fun ProfileScreen(
                 SectionTitle("Data & sinkronisasi")
                 VFlowCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        InfoRow("Penyimpanan", "Room · lokal")
-                        InfoRow("Sinkronisasi akun", "Belum aktif pada milestone lokal ini")
-                        InfoRow("Isolasi data", "Data tersimpan untuk pengguna lokal perangkat")
+                        InfoRow("Penyimpanan", "Perangkat ini")
+                        InfoRow("Sinkronisasi akun", "Belum terhubung")
+                        InfoRow("Data", "Hanya tersimpan di perangkat ini")
                     }
                 }
             }
@@ -194,13 +185,8 @@ fun ProfileScreen(
                 SectionTitle("Tampilan & bahasa")
                 VFlowCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        InfoRow("Tema", "Dark (default)")
+                        InfoRow("Tema", "Gelap")
                         InfoRow("Bahasa", "Indonesia")
-                        Text(
-                            "Pilihan Light/System dan English ditandai untuk tahap berikutnya pada PRD.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
-                        )
                     }
                 }
             }
@@ -211,17 +197,7 @@ fun ProfileScreen(
                 VFlowCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("VFlow", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("Organize Your Life, One Flow at a Time.", style = MaterialTheme.typography.bodySmall, color = Violet)
-                        Text(
-                            "Versi aplikasi 1.0 · acuan Product Requirements Document v1.2",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
-                        )
-                        Text(
-                            "Backend, autentikasi, biometrik, dan sinkronisasi belum termasuk milestone lokal ini.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
-                        )
+                        Text("Rencana, jadwal, dan ide dalam satu alur.", style = MaterialTheme.typography.bodySmall, color = Violet)
                     }
                 }
             }
@@ -247,9 +223,9 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileMetric(value: String, label: String) {
+private fun ProfileMetric(value: String, label: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Violet)
+        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = color)
         Text(label, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
     }
 }
@@ -275,7 +251,7 @@ private fun CategoryDialog(
     var color by remember(category?.id) {
         mutableStateOf(category?.color ?: AccentPalette.getOrElse(2) { 0xFF5CD6E8 })
     }
-    var weight by remember(category?.id) { mutableStateOf(category?.priorityWeight ?: 10) }
+    var weight by remember(category?.id) { mutableIntStateOf(category?.priorityWeight ?: 3) }
     var error by remember(category?.id) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -314,15 +290,15 @@ private fun CategoryDialog(
                         }
                     }
                 }
-                Text("Bobot prioritas: $weight / 30", style = MaterialTheme.typography.titleSmall)
+                Text("Kepentingan kategori: $weight / 5", style = MaterialTheme.typography.titleSmall)
                 Slider(
                     value = weight.toFloat(),
                     onValueChange = { weight = it.roundToInt() },
-                    valueRange = 0f..30f,
-                    steps = 29,
+                    valueRange = 1f..5f,
+                    steps = 3,
                 )
                 Text(
-                    "0 = netral, 30 = paling berpengaruh pada prioritas otomatis. Bawaan: Academic 20, Professional 20, Organization 10, Personal 0.",
+                    "5 = sangat penting",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                 )
@@ -347,7 +323,19 @@ private fun CategoryDialog(
                     }
                 },
                 enabled = !busy,
-            ) { Text(if (busy) "Menyimpan…" else "Simpan") }
+            ) {
+                if (busy) {
+                    androidx.compose.foundation.layout.Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AtomLoader(Modifier.size(20.dp))
+                        Text("Menyimpan…")
+                    }
+                } else {
+                    Text("Simpan")
+                }
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !busy) { Text("Batal") }
@@ -358,7 +346,7 @@ private fun CategoryDialog(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Hapus kategori?") },
-            text = { Text("“${category.name}” hanya dapat dihapus jika belum dipakai oleh task, jadwal, atau catatan.") },
+            text = { Text("“${category.name}” hanya dapat dihapus jika belum dipakai oleh tugas, jadwal, atau catatan.") },
             confirmButton = {
                 TextButton(
                     onClick = {

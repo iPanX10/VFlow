@@ -10,10 +10,10 @@ import com.aevon.vflow.ui.theme.TextSecondary
 import com.aevon.vflow.ui.theme.Warning
 
 fun Priority.label(): String = when (this) {
-    Priority.LOW -> "Low"
-    Priority.MEDIUM -> "Medium"
-    Priority.HIGH -> "High"
-    Priority.URGENT -> "Urgent"
+    Priority.LOW -> "Rendah"
+    Priority.MEDIUM -> "Sedang"
+    Priority.HIGH -> "Tinggi"
+    Priority.URGENT -> "Mendesak"
 }
 
 fun Priority.tint(): Color = when (this) {
@@ -24,10 +24,10 @@ fun Priority.tint(): Color = when (this) {
 }
 
 fun TaskStatus.label(): String = when (this) {
-    TaskStatus.TODO -> "To Do"
-    TaskStatus.IN_PROGRESS -> "In Progress"
-    TaskStatus.COMPLETED -> "Completed"
-    TaskStatus.CANCELLED -> "Cancelled"
+    TaskStatus.TODO -> "Belum mulai"
+    TaskStatus.IN_PROGRESS -> "Dikerjakan"
+    TaskStatus.COMPLETED -> "Selesai"
+    TaskStatus.CANCELLED -> "Dibatalkan"
 }
 
 fun TaskStatus.tint(): Color = when (this) {

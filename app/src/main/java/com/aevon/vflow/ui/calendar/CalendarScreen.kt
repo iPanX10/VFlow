@@ -471,7 +471,7 @@ private fun WeekView(
                 EmptyState(
                     symbol = "＋",
                     title = "Minggu ini masih kosong",
-                    body = "Tidak ada jadwal atau deadline aktif dalam tujuh hari ini.",
+                    body = "Tidak ada jadwal atau tenggat aktif dalam tujuh hari ini.",
                     actionLabel = "Tambah jadwal",
                     onAction = { onAddSchedule(selectedDate, null, null) },
                 )
@@ -479,7 +479,7 @@ private fun WeekView(
         } else {
             Column(
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 days.forEach { date ->
                     val daySchedules = schedulesByDate[date].orEmpty()
@@ -535,7 +535,7 @@ private fun DayTimeline(
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text("Penanda deadline", style = MaterialTheme.typography.labelLarge, color = Warning)
+                Text("Penanda tenggat", style = MaterialTheme.typography.labelLarge, color = Warning)
                 tasks.forEach { task ->
                     TaskDeadlineAgenda(task = task, category = categories[task.categoryId], onClick = { onOpenTask(task) })
                 }
@@ -812,7 +812,7 @@ private fun TaskDeadlineAgenda(
             Text("⚑", color = Warning, fontSize = 18.sp)
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Deadline · ${task.dueAt?.let(::formatTime).orEmpty()}",
+                    "Tenggat · ${task.dueAt?.let(::formatTime).orEmpty()}",
                     style = MaterialTheme.typography.labelSmall,
                     color = Warning,
                     fontWeight = FontWeight.SemiBold,

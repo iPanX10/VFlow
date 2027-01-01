@@ -136,7 +136,7 @@ Instead of relying on AI, VFlow calculates task priority using a combination of 
 
 **Priority Formula**
 
-`Total Score = Deadline Points + Category Weight`
+`Total Score = Deadline Points + (Category Importance × 6)`
 
 ### Deadline Points
 
@@ -152,11 +152,13 @@ Instead of relying on AI, VFlow calculates task priority using a combination of 
 
 | Category | Weight |
 |---|---:|
-| Academic | 20 |
-| Professional | 20 |
-| Organization | 10 |
-| Personal | 0 |
-| Custom Category | 10 |
+| Academic | 4 |
+| Professional | 4 |
+| Organization | 3 |
+| Personal | 1 |
+| Custom Category | 3 |
+
+Category importance uses a 1–5 scale, where 5 means very important.
 
 ### Priority Classification
 
@@ -171,7 +173,7 @@ Instead of relying on AI, VFlow calculates task priority using a combination of 
 
 An Academic task with a deadline in two days:
 
-`50 + 20 = 70 → Urgent`
+`50 + (4 × 6) = 74 → Urgent`
 
 Users can also manually select priorities and switch back to automatic prioritization whenever needed.
 

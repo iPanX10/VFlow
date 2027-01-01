@@ -22,7 +22,7 @@ class CategoryRepository(private val dao: VFlowDao) {
         color: Long,
         weight: Int,
     ): String? {
-        if (weight !in 0..30) return "Bobot harus berada di antara 0 dan 30"
+        if (weight !in 1..5) return "Bobot harus berada di antara 1 dan 5"
         val old = id?.let { dao.findCategory(it) }
         if (old != null && old.deletedAt == null && old.isDefault) {
             dao.upsertCategory(old.copy(priorityWeight = weight, updatedAt = Instant.now()))

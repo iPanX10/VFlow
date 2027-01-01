@@ -103,10 +103,10 @@ data class NoteEntity(
 )
 
 fun defaultCategories(now: Instant): List<CategoryEntity> = listOf(
-    Triple("Academic", 0xFF7775F5, 20),
-    Triple("Professional", 0xFF55C99A, 20),
-    Triple("Organization", 0xFFF2B866, 10),
-    Triple("Personal", 0xFFA49AFF, 0),
+    Triple("Academic", 0xFF7775F5, 4),
+    Triple("Professional", 0xFF55C99A, 4),
+    Triple("Organization", 0xFFF2B866, 3),
+    Triple("Personal", 0xFFA49AFF, 1),
 ).mapIndexed { index, (name, color, weight) ->
     CategoryEntity(
         id = "00000000-0000-0000-0000-00000000000${index + 1}",

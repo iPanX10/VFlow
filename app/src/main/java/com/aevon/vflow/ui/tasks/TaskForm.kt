@@ -72,7 +72,7 @@ fun TaskForm(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            if (task == null) "Task baru" else "Ubah task",
+            if (task == null) "Tugas baru" else "Ubah tugas",
             style = MaterialTheme.typography.headlineSmall,
         )
         OutlinedTextField(
@@ -115,7 +115,7 @@ fun TaskForm(
                 FilterChip(
                     selected = manual == priority,
                     onClick = { manual = priority },
-                    label = { Text(priority.name) },
+                    label = { Text(priority.label()) },
                 )
             }
         }
@@ -128,13 +128,13 @@ fun TaskForm(
                         selected = status == option,
                         enabled = option == task.status || canMove(task.status, option),
                         onClick = { status = option },
-                        label = { Text(option.name) },
+                        label = { Text(option.label()) },
                     )
                 }
             }
         }
 
-        Text("Deadline")
+        Text("Tenggat")
         ChipRow {
             OutlinedButton(onClick = {
                 val start = date ?: LocalDate.now()

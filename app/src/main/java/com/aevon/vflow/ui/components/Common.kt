@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -25,14 +26,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +52,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aevon.vflow.ui.theme.CardBackground
+import com.aevon.vflow.ui.theme.Amber
+import com.aevon.vflow.ui.theme.Cyan
+import com.aevon.vflow.ui.theme.Rose
+import com.aevon.vflow.ui.theme.Success
 import com.aevon.vflow.ui.theme.TextPrimary
+import com.aevon.vflow.ui.theme.Violet
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -56,12 +72,66 @@ fun VFlowCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(18.dp)
     val colors = CardDefaults.cardColors(containerColor = CardBackground.copy(alpha = 0.94f))
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors) { content() }
+        Card(
+            onClick = onClick,
+            modifier = modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f), shape),
+            shape = shape,
+            colors = colors,
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 4.dp),
+        ) { content() }
     } else {
-        Card(modifier = modifier, shape = shape, colors = colors) { content() }
+        Card(
+            modifier = modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f), shape),
+            shape = shape,
+            colors = colors,
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        ) { content() }
+    }
+}
+
+@Composable
+fun AtomLoader(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+) {
+    val transition = rememberInfiniteTransition(label = "atom-loader")
+    val rotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "atom-rotation",
+    )
+    Canvas(
+        modifier = modifier
+            .semantics {
+                contentDescription = "Memuat"
+                progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+            },
+    ) {
+        val orbitWidth = size.width * 0.82f
+        val orbitHeight = size.height * 0.34f
+        val topLeft = androidx.compose.ui.geometry.Offset(
+            (size.width - orbitWidth) / 2f,
+            (size.height - orbitHeight) / 2f,
+        )
+        val orbitSize = androidx.compose.ui.geometry.Size(orbitWidth, orbitHeight)
+        repeat(3) { orbit ->
+            rotate(rotation + orbit * 60f, pivot = center) {
+                drawOval(
+                    color = color.copy(alpha = 0.78f - orbit * 0.12f),
+                    topLeft = topLeft,
+                    size = orbitSize,
+                    style = Stroke(width = size.minDimension * 0.035f),
+                )
+            }
+        }
+        drawCircle(color = color, radius = size.minDimension * 0.085f)
     }
 }
 
@@ -101,6 +171,7 @@ fun EmptyState(
         modifier = modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        AccentGlyph(symbol, emptyStateAccent(symbol))
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
             body,
@@ -111,6 +182,33 @@ fun EmptyState(
             TextButton(onClick = onAction) { Text(actionLabel) }
         }
     }
+}
+
+@Composable
+fun AccentGlyph(
+    symbol: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+) {
+    Surface(
+        modifier = modifier.size(size),
+        shape = RoundedCornerShape(14.dp),
+        color = accent.copy(alpha = 0.16f),
+        contentColor = accent,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(symbol, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+private fun emptyStateAccent(symbol: String): Color = when (symbol) {
+    "◷", "＋" -> Cyan
+    "✓", "◉" -> Success
+    "▤", "↗" -> Amber
+    "✎", "⌕" -> Rose
+    else -> Violet
 }
 
 @Composable

@@ -1,10 +1,15 @@
 package com.aevon.vflow.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Icon
@@ -12,24 +17,26 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import com.aevon.vflow.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,7 +50,11 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,23 +68,28 @@ import com.aevon.vflow.ui.profile.ProfileScreen
 import com.aevon.vflow.ui.schedule.ScheduleForm
 import com.aevon.vflow.ui.tasks.TaskForm
 import com.aevon.vflow.ui.tasks.TaskListScreen
+import com.aevon.vflow.ui.components.AccentGlyph
+import com.aevon.vflow.ui.components.AtomLoader
 import com.aevon.vflow.ui.theme.Background
 import com.aevon.vflow.ui.theme.BackgroundSecondary
 import com.aevon.vflow.ui.theme.ButtonFill
 import com.aevon.vflow.ui.theme.CardBackground
+import com.aevon.vflow.ui.theme.Cyan
 import com.aevon.vflow.ui.theme.Indigo
+import com.aevon.vflow.ui.theme.Rose
+import com.aevon.vflow.ui.theme.Success
 import com.aevon.vflow.ui.theme.TextPrimary
 import com.aevon.vflow.ui.theme.TextSecondary
 import com.aevon.vflow.ui.theme.Violet
 import java.time.LocalDate
 import java.time.LocalTime
 
-private enum class Tab(val label: String, val icon: Int) {
-    HOME("Home", R.drawable.ic_tab_home),
-    CALENDAR("Calendar", R.drawable.ic_tab_calendar),
-    TASKS("Tasks", R.drawable.ic_tab_tasks),
-    NOTES("Notes", R.drawable.ic_tab_notes),
-    PROFILE("Profile", R.drawable.ic_tab_profile),
+private enum class Tab(val label: String, val icon: Int, val accent: Color) {
+    HOME("Beranda", R.drawable.ic_tab_home, Color(0xFFA99CFF)),
+    CALENDAR("Kalender", R.drawable.ic_tab_calendar, Color(0xFF65D7E5)),
+    TASKS("Tugas", R.drawable.ic_tab_tasks, Color(0xFF75D9AB)),
+    NOTES("Catatan", R.drawable.ic_tab_notes, Color(0xFFFFC875)),
+    PROFILE("Profil", R.drawable.ic_tab_profile, Color(0xFFF08FB8)),
 }
 
 private sealed interface AppOverlay {
@@ -106,18 +122,14 @@ fun AppNav(viewModel: VFlowViewModel) {
             if (overlay == null) {
                 NavigationBar(containerColor = BackgroundSecondary, tonalElevation = 0.dp) {
                     Tab.entries.forEach { tab ->
-                        NavigationBarItem(
-                            selected = tab == current,
-                            onClick = { current = tab },
-                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                            label = { Text(tab.label, fontSize = 11.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Violet,
-                                selectedTextColor = Violet,
-                                indicatorColor = ButtonFill.copy(alpha = 0.30f),
-                                unselectedIconColor = TextSecondary,
-                                unselectedTextColor = TextSecondary,
-                            ),
+                        ExpandableNavigationItem(
+                            tab = tab,
+                            isSelected = tab == current,
+                            onClick = {
+                                if (current != tab) {
+                                    current = tab
+                                }
+                            },
                         )
                     }
                 }
@@ -144,17 +156,27 @@ fun AppNav(viewModel: VFlowViewModel) {
                     val from = initialState
                     val to = targetState
                     if (from is Tab && to is Tab) {
-                        val direction = if (to.ordinal > from.ordinal) 1 else -1
-                        (slideInHorizontally(tween(260)) { direction * it / 8 } + fadeIn(tween(220)))
-                            .togetherWith(fadeOut(tween(90)))
+                        fadeIn(tween(180, easing = FastOutSlowInEasing))
+                            .togetherWith(ExitTransition.None)
                     } else {
-                        (slideInVertically(tween(280)) { it / 10 } + fadeIn(tween(220)))
-                            .togetherWith(fadeOut(tween(90)))
+                        (slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it / 14 } +
+                            fadeIn(tween(180, easing = FastOutSlowInEasing)))
+                            .togetherWith(fadeOut(tween(120, easing = FastOutSlowInEasing)))
                     }
                 },
                 label = "screen",
             ) { screen ->
-            if (screen is Tab) {
+            if (categories.isEmpty() && overlay == null) {
+                Column(
+                    Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    AtomLoader(Modifier.width(72.dp).height(72.dp))
+                    Spacer(Modifier.height(16.dp))
+                    Text("Menyiapkan ruang kerjamu…", color = TextSecondary)
+                }
+            } else if (screen is Tab) {
                 tabStates.SaveableStateProvider(screen.name) {
                     when (screen) {
                         Tab.HOME -> HomeScreen(
@@ -284,12 +306,13 @@ fun AppNav(viewModel: VFlowViewModel) {
             ) {
                 Text("Tambah cepat", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(
-                    "Pilih yang ingin dibuat. Activity log belum tersedia pada milestone lokal ini.",
+                    "Pilih apa yang ingin kamu tambahkan.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                 )
                 QuickAddOption(
                     symbol = "◷",
+                    accent = Cyan,
                     title = "Jadwal",
                     subtitle = "Kegiatan dengan waktu mulai dan selesai, termasuk jadwal berulang",
                     onClick = {
@@ -299,8 +322,9 @@ fun AppNav(viewModel: VFlowViewModel) {
                 )
                 QuickAddOption(
                     symbol = "✓",
-                    title = "Task",
-                    subtitle = "Pekerjaan dengan deadline dan prioritas otomatis",
+                    accent = Success,
+                    title = "Tugas",
+                    subtitle = "Pekerjaan dengan tenggat dan prioritas otomatis",
                     onClick = {
                         showQuickAdd = false
                         overlay = AppOverlay.Task()
@@ -308,6 +332,7 @@ fun AppNav(viewModel: VFlowViewModel) {
                 )
                 QuickAddOption(
                     symbol = "✎",
+                    accent = Rose,
                     title = "Catatan",
                     subtitle = "Ide bebas yang tersimpan otomatis dan bisa dicari",
                     onClick = {
@@ -322,8 +347,66 @@ fun AppNav(viewModel: VFlowViewModel) {
 }
 
 @Composable
+private fun RowScope.ExpandableNavigationItem(
+    tab: Tab,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val itemWeight by animateFloatAsState(
+        targetValue = if (isSelected) 1.75f else 1f,
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "nav-width-${tab.name}",
+    )
+    val shape = RoundedCornerShape(22.dp)
+
+    Row(
+        modifier = Modifier
+            .weight(itemWeight)
+            .padding(horizontal = 3.dp)
+            .height(56.dp)
+            .clip(shape)
+            .background(
+                color = if (isSelected) tab.accent.copy(alpha = 0.14f) else Color.Transparent,
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = tab.label
+                selected = isSelected
+                role = Role.Tab
+            }
+            .padding(horizontal = if (isSelected) 12.dp else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            painter = painterResource(tab.icon),
+            contentDescription = null,
+            tint = if (isSelected) tab.accent else tab.accent.copy(alpha = 0.72f),
+        )
+        AnimatedVisibility(
+            visible = isSelected,
+            enter = expandHorizontally(tween(180), expandFrom = Alignment.Start) + fadeIn(tween(140)),
+            exit = shrinkHorizontally(tween(150), shrinkTowards = Alignment.Start) + fadeOut(tween(120)),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    tab.label,
+                    color = tab.accent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun QuickAddOption(
     symbol: String,
+    accent: Color,
     title: String,
     subtitle: String,
     onClick: () -> Unit,
@@ -338,19 +421,7 @@ private fun QuickAddOption(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .width(44.dp)
-                    .height(44.dp)
-                    .padding(0.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Surface(shape = RoundedCornerShape(14.dp), color = Indigo.copy(alpha = 0.22f)) {
-                    Box(Modifier.width(44.dp).height(44.dp), contentAlignment = Alignment.Center) {
-                        Text(symbol, color = Violet, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
+            AccentGlyph(symbol, accent, size = 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.aevon.vflow.data.authenticate
 import com.aevon.vflow.data.signOut
 import com.aevon.vflow.data.signedInEmail
+import com.aevon.vflow.data.syncNotes
 import com.aevon.vflow.ui.components.SectionTitle
 import com.aevon.vflow.ui.components.VFlowCard
 import kotlinx.coroutines.launch
@@ -49,7 +50,19 @@ fun AccountSection() {
                 val current = signedIn
                 if (current != null) {
                     Text("Masuk sebagai $current")
-                    TextButton(onClick = { signOut(context); signedIn = null }) { Text("Keluar") }
+                    Button(
+                        enabled = !busy,
+                        onClick = {
+                            busy = true
+                            error = null
+                            scope.launch {
+                                error = syncNotes(context)
+                                busy = false
+                            }
+                        },
+                    ) { Text(if (busy) "Menyinkronkan…" else "Sinkronkan catatan") }
+                    error?.let { Text(it) }
+                    TextButton(onClick = { signOut(context); signedIn = null; error = null }) { Text("Keluar") }
                 } else {
                     if (register) Field("Nama", name) { name = it }
                     Field("Email", email, KeyboardType.Email) { email = it }

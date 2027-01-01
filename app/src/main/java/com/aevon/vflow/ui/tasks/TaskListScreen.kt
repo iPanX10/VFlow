@@ -59,6 +59,8 @@ import com.aevon.vflow.ui.theme.ErrorRed
 import com.aevon.vflow.ui.theme.Indigo
 import com.aevon.vflow.ui.theme.TextSecondary
 import com.aevon.vflow.ui.theme.Warning
+import com.aevon.vflow.ui.theme.Amber
+import com.aevon.vflow.ui.theme.Cyan
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -68,15 +70,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 private enum class TaskFilter(val label: String) {
     ALL("Semua"),
     ACTIVE("Aktif"),
-    TODO("To Do"),
-    IN_PROGRESS("In Progress"),
-    COMPLETED("Completed"),
-    CANCELLED("Cancelled"),
+    TODO("Belum mulai"),
+    IN_PROGRESS("Dikerjakan"),
+    COMPLETED("Selesai"),
+    CANCELLED("Dibatalkan"),
 }
 
 private enum class TaskSort(val label: String) {
     PRIORITY("Prioritas"),
-    DEADLINE("Deadline"),
+    DEADLINE("Tenggat"),
 }
 
 @Composable
@@ -114,7 +116,7 @@ fun TaskListScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "task-controls") {
                 TaskHeader(
@@ -135,15 +137,15 @@ fun TaskListScreen(
                         if (tasks.isEmpty()) {
                             EmptyState(
                                 symbol = "✓",
-                                title = "Belum ada task",
-                                body = "Catat pekerjaan pertamamu. Prioritas otomatis dihitung dari deadline dan kategori.",
-                                actionLabel = "Tambah task",
+                                title = "Belum ada tugas",
+                                body = "Catat pekerjaan pertamamu. Prioritas otomatis dihitung dari tenggat dan kategori.",
+                                actionLabel = "Tambah tugas",
                                 onAction = onAddTask,
                             )
                         } else {
                             EmptyState(
                                 symbol = "⌕",
-                                title = "Tidak ada task yang cocok",
+                                title = "Tidak ada tugas yang cocok",
                                 body = "Coba ubah filter kategori atau status.",
                                 actionLabel = "Reset filter",
                                 onAction = {
@@ -167,7 +169,7 @@ fun TaskListScreen(
                             scope.launch {
                                 val result = withTimeoutOrNull(5_000) {
                                     snackbar.showSnackbar(
-                                        message = "Task dihapus",
+                                        message = "Tugas dihapus",
                                         actionLabel = "Undo",
                                         duration = SnackbarDuration.Indefinite,
                                     )
@@ -217,25 +219,21 @@ private fun TaskHeader(
     onSort: (TaskSort) -> Unit,
 ) {
     Column {
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Tugas", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "${allTasks.count { isActiveTask(it) }} aktif · ${allTasks.count { isOverdue(it, Instant.now()) }} terlambat",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                )
+            }
             Text(
-                "Tasks",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                "${allTasks.count { isActiveTask(it) }} aktif · ${allTasks.count { isOverdue(it, Instant.now()) }} terlambat",
-                style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary,
-                modifier = Modifier.padding(bottom = 4.dp),
+                "$visibleCount / ${allTasks.size}",
+                style = MaterialTheme.typography.labelLarge,
+                color = Cyan,
             )
         }
-        Text(
-            "$visibleCount dari ${allTasks.size} task ditampilkan",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary,
-        )
         Spacer(Modifier.height(10.dp))
         Text("Kategori", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
         Row(
@@ -280,7 +278,12 @@ private fun TaskHeader(
                     selected = sort == option,
                     onClick = { onSort(option) },
                     label = { Text(option.label) },
-                    leadingIcon = { Text(if (option == TaskSort.PRIORITY) "↓" else "◷") },
+                    leadingIcon = {
+                        Text(
+                            if (option == TaskSort.PRIORITY) "↓" else "◷",
+                            color = if (option == TaskSort.PRIORITY) Amber else Cyan,
+                        )
+                    },
                 )
             }
         }
@@ -302,11 +305,14 @@ private fun TaskRow(
     val closed = task.status == TaskStatus.COMPLETED || task.status == TaskStatus.CANCELLED
     val overdue = isOverdue(task, now)
     val accent = category?.color ?: 0xFF7775F5
-    val due = task.dueAt?.atZone(ZoneId.systemDefault())?.format(dueFormat) ?: "Tanpa deadline"
+    val due = task.dueAt?.atZone(ZoneId.systemDefault())?.format(dueFormat) ?: "Tanpa tenggat"
 
     VFlowCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .background(Color(accent).copy(alpha = 0.045f), RoundedCornerShape(14.dp))
+                .padding(start = 4.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Checkbox(
@@ -358,7 +364,7 @@ private fun TaskRow(
                     if (task.status != TaskStatus.TODO) {
                         StatusBadge(task.status.label(), task.status.tint())
                     }
-                    if (overdue) StatusBadge("Overdue", ErrorRed, symbol = "!")
+                    if (overdue) StatusBadge("Terlambat", ErrorRed, symbol = "!")
                 }
             }
             TextButton(onClick = onDelete) { Text("Hapus", color = ErrorRed) }

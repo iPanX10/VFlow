@@ -92,5 +92,5 @@ class TaskRepository(private val dao: VFlowDao) {
     }
 
     private suspend fun weightOf(categoryId: String) =
-        dao.findCategory(categoryId)?.priorityWeight ?: 10
+        dao.findCategory(categoryId)?.priorityWeight ?: 1
 }

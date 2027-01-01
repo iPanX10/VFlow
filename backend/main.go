@@ -18,7 +18,7 @@ func main() {
 	if err != nil {
 		log.Fatal("gagal konek database: ", err)
 	}
-	if err := db.AutoMigrate(&User{}); err != nil {
+	if err := db.AutoMigrate(&User{}, &Note{}); err != nil {
 		log.Fatal("gagal membuat tabel: ", err)
 	}
 	secret, err := loadSecret()
@@ -35,6 +35,7 @@ func main() {
 		return c.JSON(fiber.Map{"status": "ok"})
 	})
 	registerAuthRoutes(app, db, secret)
+	registerSyncRoutes(app, db, secret)
 
 	log.Fatal(app.Listen("127.0.0.1:8080"))
 }

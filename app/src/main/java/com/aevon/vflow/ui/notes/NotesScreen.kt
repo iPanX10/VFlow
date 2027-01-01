@@ -1,5 +1,6 @@
 package com.aevon.vflow.ui.notes
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -26,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,8 @@ import com.aevon.vflow.ui.components.formatTime
 import com.aevon.vflow.ui.components.rememberNow
 import com.aevon.vflow.ui.theme.TextSecondary
 import com.aevon.vflow.ui.theme.Violet
+import com.aevon.vflow.ui.theme.Cyan
+import com.aevon.vflow.ui.theme.Amber
 import java.time.Instant
 import java.time.ZoneId
 
@@ -63,29 +68,25 @@ fun NotesScreen(
 
     LazyColumn(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "notes-controls") {
             Column {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        "Catatan",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        "${notes.size} catatan",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Catatan", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            "${visible.size} ditampilkan dari ${notes.size}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                        )
+                    }
                 }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text("Cari judul atau isi catatan…") },
-                    leadingIcon = { Text("⌕", style = MaterialTheme.typography.titleLarge) },
+                    leadingIcon = { Text("⌕", style = MaterialTheme.typography.titleLarge, color = Cyan) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             TextButton(onClick = { query = "" }) { Text("Hapus") }
@@ -93,10 +94,10 @@ fun NotesScreen(
                     },
                     singleLine = true,
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
                 Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+                    Modifier.horizontalScroll(rememberScrollState()).padding(top = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FilterChip(
@@ -163,18 +164,25 @@ private fun NoteCard(
     onClick: () -> Unit,
     onTogglePin: () -> Unit,
 ) {
+    val accent = Color(category?.color ?: 0xFFA49AFF)
     VFlowCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(accent.copy(alpha = 0.06f), RoundedCornerShape(18.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ColorDot(category?.color ?: 0xFF7775F5, size = 8.dp)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     category?.name ?: "Tanpa kategori",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary,
+                    color = accent,
                     modifier = Modifier.weight(1f),
                 )
-                if (note.isPinned) StatusBadge("Disematkan", Violet, symbol = "◆")
+                if (note.isPinned) StatusBadge("Disematkan", Amber, symbol = "◆")
             }
             Text(
                 note.title.ifBlank { "Tanpa judul" },
@@ -200,7 +208,7 @@ private fun NoteCard(
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onTogglePin) {
-                    Text(if (note.isPinned) "Lepas sematan" else "Sematkan")
+                    Text(if (note.isPinned) "Lepas pin" else "Pin")
                 }
             }
         }

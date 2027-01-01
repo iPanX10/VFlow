@@ -81,6 +81,9 @@ interface VFlowDao {
     @Query("SELECT * FROM notes WHERE deletedAt IS NULL ORDER BY isPinned DESC, updatedAt DESC")
     fun observeNotes(): Flow<List<NoteEntity>>
 
+    @Query("SELECT * FROM notes")
+    suspend fun allNotes(): List<NoteEntity>
+
     @Query("SELECT * FROM notes WHERE id = :id")
     suspend fun findNote(id: String): NoteEntity?
 
@@ -90,7 +93,7 @@ interface VFlowDao {
 
 @Database(
     entities = [TaskEntity::class, CategoryEntity::class, ScheduleEntity::class, NoteEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -140,9 +143,24 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "UPDATE categories SET priorityWeight = CASE " +
+                        "WHEN isDefault = 1 AND name = 'Academic' THEN 4 " +
+                        "WHEN isDefault = 1 AND name = 'Professional' THEN 4 " +
+                        "WHEN isDefault = 1 AND name = 'Organization' THEN 3 " +
+                        "WHEN isDefault = 1 AND name = 'Personal' THEN 1 " +
+                        "ELSE MIN(5, MAX(1, CAST(ROUND(priorityWeight / 7.5) + 1 AS INTEGER))) " +
+                        "END"
+                )
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "vflow.db")
                 .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_2_3)
                 .build()
     }
 }

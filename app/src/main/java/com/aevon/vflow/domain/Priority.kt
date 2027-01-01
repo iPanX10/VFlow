@@ -5,8 +5,10 @@ import java.time.Instant
 
 enum class Priority { LOW, MEDIUM, HIGH, URGENT }
 
-fun autoPriority(dueAt: Instant?, categoryWeight: Int, now: Instant): Priority {
-    val score = deadlinePoints(dueAt, now) + categoryWeight
+private const val CATEGORY_IMPORTANCE_MULTIPLIER = 6
+
+fun autoPriority(dueAt: Instant?, categoryImportance: Int, now: Instant): Priority {
+    val score = deadlinePoints(dueAt, now) + categoryImportance * CATEGORY_IMPORTANCE_MULTIPLIER
     return when {
         score >= 70 -> Priority.URGENT
         score >= 50 -> Priority.HIGH

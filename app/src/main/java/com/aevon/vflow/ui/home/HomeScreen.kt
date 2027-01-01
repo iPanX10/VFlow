@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +47,7 @@ import com.aevon.vflow.domain.pendingDeadlines
 import com.aevon.vflow.domain.sevenDaySummary
 import com.aevon.vflow.domain.upcomingTasks
 import com.aevon.vflow.ui.components.EmptyState
+import com.aevon.vflow.ui.components.AccentGlyph
 import com.aevon.vflow.ui.components.SectionTitle
 import com.aevon.vflow.ui.components.StatusBadge
 import com.aevon.vflow.ui.components.VFlowCard
@@ -57,12 +59,15 @@ import com.aevon.vflow.ui.components.rememberNow
 import com.aevon.vflow.ui.tasks.label
 import com.aevon.vflow.ui.tasks.tint
 import com.aevon.vflow.ui.theme.ErrorRed
+import com.aevon.vflow.ui.theme.Cyan
+import com.aevon.vflow.ui.theme.BrandGradient
 import com.aevon.vflow.ui.theme.Indigo
 import com.aevon.vflow.ui.theme.Success
 import com.aevon.vflow.ui.theme.TextPrimary
 import com.aevon.vflow.ui.theme.TextSecondary
 import com.aevon.vflow.ui.theme.Violet
 import com.aevon.vflow.ui.theme.Warning
+import com.aevon.vflow.ui.theme.Rose
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -96,26 +101,45 @@ fun HomeScreen(
     val categoriesById = remember(categories) { categories.associateBy { it.id } }
 
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 112.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
+            VFlowCard {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(BrandGradient),
+                            RoundedCornerShape(18.dp),
+                        )
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        formatDateLong(today).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextPrimary.copy(alpha = 0.72f),
+                    )
                     Text(
                         greetingFor(now.atZone(zone).hour),
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary,
                     )
                     Text(
-                        formatDateLong(today),
+                        "${todaySchedules.size} jadwal hari ini · ${deadlines.size} tenggat perlu perhatian",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = TextPrimary.copy(alpha = 0.78f),
                     )
                 }
+            }
+        }
+
+        item(key = "quick-actions") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuickAction("✓", "Tugas", Success, onAddTask, Modifier.weight(1f))
+                QuickAction("◷", "Jadwal", Cyan, onAddSchedule, Modifier.weight(1f))
+                QuickAction("✎", "Catatan", Rose, onAddNote, Modifier.weight(1f))
             }
         }
 
@@ -154,7 +178,7 @@ fun HomeScreen(
         item(key = "pending-deadlines") {
             Column {
                 SectionTitle(
-                    "Deadline mendesak",
+                    "Tenggat mendesak",
                     actionLabel = if (deadlines.isNotEmpty()) "Semua" else null,
                     onAction = onOpenTasks,
                 )
@@ -162,9 +186,9 @@ fun HomeScreen(
                     if (deadlines.isEmpty()) {
                         EmptyState(
                             symbol = "✓",
-                            title = "Tidak ada deadline mendesak",
+                            title = "Tidak ada tenggat mendesak",
                             body = "Tugas terlambat atau jatuh tempo dalam 24 jam akan muncul di sini.",
-                            actionLabel = "Tambah task",
+                            actionLabel = "Tambah tugas",
                             onAction = onAddTask,
                         )
                     } else {
@@ -192,7 +216,7 @@ fun HomeScreen(
         item(key = "upcoming-tasks") {
             Column {
                 SectionTitle(
-                    "Task mendatang",
+                    "Tugas mendatang",
                     actionLabel = if (upcoming.isNotEmpty()) "Semua" else null,
                     onAction = onOpenTasks,
                 )
@@ -201,8 +225,8 @@ fun HomeScreen(
                         EmptyState(
                             symbol = "▤",
                             title = "Tujuh hari ke depan kosong",
-                            body = "Belum ada task aktif dengan deadline dalam 7 hari.",
-                            actionLabel = "Tambah task",
+                            body = "Belum ada tugas aktif dengan tenggat dalam 7 hari.",
+                            actionLabel = "Tambah tugas",
                             onAction = onAddTask,
                         )
                     } else {
@@ -234,8 +258,8 @@ fun HomeScreen(
                         EmptyState(
                             symbol = "◉",
                             title = "Belum ada progres hari ini",
-                            body = "Selesaikan task yang jatuh tempo hari ini untuk mulai mengisi progres.",
-                            actionLabel = "Tambah task",
+                            body = "Selesaikan tugas yang jatuh tempo hari ini untuk mulai mengisi progres.",
+                            actionLabel = "Tambah tugas",
                             onAction = onAddTask,
                         )
                     } else {
@@ -272,14 +296,14 @@ fun HomeScreen(
 
         item(key = "productivity") {
             Column {
-                SectionTitle("Productivity overview · 7 hari")
+                SectionTitle("Ringkasan 7 hari")
                 VFlowCard {
                     if (summary.completed == 0 && summary.pending == 0 && summary.overdue == 0) {
                         EmptyState(
                             symbol = "↗",
                             title = "Belum ada yang bisa diringkas",
-                            body = "Ringkasan tujuh hari terakhir akan muncul setelah kamu mulai menambah task.",
-                            actionLabel = "Tambah task",
+                            body = "Ringkasan tujuh hari terakhir akan muncul setelah kamu mulai menambah tugas.",
+                            actionLabel = "Tambah tugas",
                             onAction = onAddTask,
                         )
                     } else {
@@ -302,6 +326,7 @@ fun HomeScreen(
 private fun QuickAction(
     symbol: String,
     label: String,
+    accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -311,7 +336,7 @@ private fun QuickAction(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(symbol, color = Violet, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            AccentGlyph(symbol, accent, size = 36.dp)
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }

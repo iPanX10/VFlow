@@ -11,23 +11,26 @@ class PriorityTest {
     private fun inDays(days: Long) = now.plus(Duration.ofDays(days))
 
     @Test fun academicDueInTwoDaysIsUrgent() =
-        assertEquals(Priority.URGENT, autoPriority(inDays(2), 20, now))
+        assertEquals(Priority.URGENT, autoPriority(inDays(2), 4, now))
 
     @Test fun exactly24HoursIsUrgent() =
-        assertEquals(Priority.URGENT, autoPriority(inDays(1), 0, now))
+        assertEquals(Priority.URGENT, autoPriority(inDays(1), 1, now))
 
     @Test fun exactly3DaysIsHigh() =
-        assertEquals(Priority.HIGH, autoPriority(inDays(3), 0, now))
+        assertEquals(Priority.HIGH, autoPriority(inDays(3), 1, now))
 
     @Test fun exactly7DaysIsMedium() =
-        assertEquals(Priority.MEDIUM, autoPriority(inDays(7), 0, now))
+        assertEquals(Priority.MEDIUM, autoPriority(inDays(7), 1, now))
 
     @Test fun academicDueIn8DaysIsMedium() =
-        assertEquals(Priority.MEDIUM, autoPriority(inDays(8), 20, now))
+        assertEquals(Priority.MEDIUM, autoPriority(inDays(8), 4, now))
 
     @Test fun overdueIsUrgent() =
         assertEquals(Priority.URGENT, autoPriority(inDays(-1), 0, now))
 
     @Test fun noDeadlineIsLow() =
-        assertEquals(Priority.LOW, autoPriority(null, 20, now))
+        assertEquals(Priority.LOW, autoPriority(null, 4, now))
+
+    @Test fun maximumCategoryImportanceRaisesNoDeadlineTaskToMedium() =
+        assertEquals(Priority.MEDIUM, autoPriority(null, 5, now))
 }

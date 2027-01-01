@@ -7,15 +7,17 @@ import android.util.Base64
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-// 127.0.0.1 is the emulator's address for the computer it runs on.
+// Reaches the computer through: adb reverse tcp:8080 tcp:8080
 private const val BASE_URL = "http://127.0.0.1:8080/api/v1/auth"
 private const val KEY_ALIAS = "vflow_token"
 
@@ -63,6 +65,18 @@ suspend fun authenticate(
 fun signedInEmail(context: Context): String? = session(context).getString("email", null)
 
 fun signOut(context: Context) = session(context).edit().clear().apply()
+
+fun sessionToken(context: Context): String? {
+    val saved = session(context).getString("token", null) ?: return null
+    return try {
+        val bytes = Base64.decode(saved, Base64.NO_WRAP)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, tokenKey(), GCMParameterSpec(128, bytes, 0, 12))
+        String(cipher.doFinal(bytes, 12, bytes.size - 12))
+    } catch (e: GeneralSecurityException) {
+        null
+    }
+}
 
 private fun session(context: Context) = context.getSharedPreferences("session", Context.MODE_PRIVATE)
 
