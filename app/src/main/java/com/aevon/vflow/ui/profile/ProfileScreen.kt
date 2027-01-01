@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aevon.vflow.data.CategoryEntity
+import com.aevon.vflow.reminder.ReminderSettings
 import com.aevon.vflow.data.NoteEntity
 import com.aevon.vflow.data.ScheduleEntity
 import com.aevon.vflow.data.TaskEntity
@@ -174,6 +175,7 @@ fun ProfileScreen(
                 )
             }
         }
+        item(key = "profile-reminders") { ReminderSettings() }
         item(key = "profile-data") {
             Column {
                 SectionTitle("Data & sinkronisasi")

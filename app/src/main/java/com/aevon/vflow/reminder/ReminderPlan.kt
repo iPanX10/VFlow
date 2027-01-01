@@ -17,17 +17,19 @@ fun planReminders(
     schedules: List<ScheduleEntity>,
     tasks: List<TaskEntity>,
     now: Instant,
+    scheduleLead: Duration = SCHEDULE_LEAD,
+    taskLead: Duration = TASK_LEAD,
 ): List<Reminder> {
     val fromSchedules = schedules
         .filter { it.deletedAt == null && it.startAt.isAfter(now) }
         .map {
-            Reminder("s/${it.id}/${it.startAt.toEpochMilli()}", it.title, false, it.startAt.minus(SCHEDULE_LEAD))
+            Reminder("s/${it.id}/${it.startAt.toEpochMilli()}", it.title, false, it.startAt.minus(scheduleLead))
         }
     val fromTasks = tasks
         .filter { isActiveTask(it) && it.dueAt?.isAfter(now) == true }
         .map {
             val due = it.dueAt!!
-            Reminder("t/${it.id}/${due.toEpochMilli()}", it.title, true, due.minus(TASK_LEAD))
+            Reminder("t/${it.id}/${due.toEpochMilli()}", it.title, true, due.minus(taskLead))
         }
     return (fromSchedules + fromTasks).sortedBy { it.fireAt }.take(MAX_REMINDERS)
 }
